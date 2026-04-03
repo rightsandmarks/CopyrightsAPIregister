@@ -1,0 +1,40 @@
+server:
+  port: 7071
+
+spring:
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: your_email@gmail.com
+    password: your_password
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/copyright_rk
+    username: postgres
+    password: root
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+sup abase:
+    url: https://exoiybadbghxgfsabaih.supabase.co
+    api:
+      key: sb_publishable_64Ws1ElkkTzAjJGGYKY_nQ_9qIF3bMa
+    bucket: uploads
+
+
