@@ -2,6 +2,11 @@ server:
   port: 7071
 
 spring:
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
 
   mail:
     host: smtp.gmail.com
@@ -14,6 +19,7 @@ spring:
           auth: true
           starttls:
             enable: true
+
   datasource:
     url: jdbc:postgresql://localhost:5432/copyright_rk
     username: postgres
@@ -31,10 +37,9 @@ management:
       exposure:
         include: "*"
 
-sup abase:
-    url: https://exoiybadbghxgfsabaih.supabase.co
-    api:
-      key: sb_publishable_64Ws1ElkkTzAjJGGYKY_nQ_9qIF3bMa
-    bucket: uploads
-
-
+supabase:
+  url: https://exoiybadbghxgfsabaih.supabase.co
+  bucket: uploads
+  api:
+    key: ${SUPABASE_API_KEY}
+  serviceRoleKey: ${SUPABASE_SERVICE_ROLE_KEY}

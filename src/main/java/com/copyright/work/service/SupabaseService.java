@@ -1,47 +1,45 @@
 package com.copyright.work.service;
 
-import org.springframework.beans.factory.annotation.Value;
+import com.copyright.work.config.SupabaseProperties;
+import okhttp3.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
 public class SupabaseService {
 
-    @Value("${supabase.url}")
-    private String supabaseUrl;
+    private final SupabaseProperties properties;
 
-    @Value("${supabase.api.key}")
-    private String apiKey;
+    public SupabaseService(SupabaseProperties properties) {
+        this.properties = properties;
+    }
 
-    @Value("${supabase.bucket}")
-    private String bucket;
 
     public String uploadFile(MultipartFile file) throws IOException {
-        String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
-        String uploadUrl = supabaseUrl + "/storage/v1/object/" + bucket + "/" + fileName;
+        OkHttpClient client = new OkHttpClient();
 
-        HttpURLConnection conn = (HttpURLConnection) new URL(uploadUrl).openConnection();
-        conn.setDoOutput(true);
-        conn.setRequestMethod("POST");
-        conn.setRequestProperty("Authorization", "Bearer " + apiKey);
-        conn.setRequestProperty("Content-Type", file.getContentType());
-
-        try (OutputStream os = conn.getOutputStream()) {
-            os.write(file.getBytes());
-        }
-
-        int responseCode = conn.getResponseCode();
-        if (responseCode == 200 || responseCode == 201) {
-            // Return public URL (or generate signed URL if bucket is private)
-            return supabaseUrl + "/storage/v1/object/public/" + bucket + "/" + fileName;
+        String path = "uploads/" + UUID.randomUUID() + "_" + file.getOriginalFilename();
+        RequestBody body = RequestBody.create(file.getBytes(),
+                MediaType.parse(Objects.requireNonNull(file.getContentType())));
+        Request request = new Request.Builder()
+                .url(properties.getUrl() + "/storage/v1/object/" + properties.getBucket() + "/" + path)
+                .addHeader("Authorization", "Bearer " + properties.getServiceRoleKey())
+                .addHeader("apikey", properties.getApi().getKey())
+                .post(body)
+                .build();
+        Response response = client.newCall(request).execute();
+        assert response.body() != null;
+        if (response.isSuccessful()) {
+            System.out.println("response :Successful() ");
+            return properties.getUrl() + "/storage/v1/object/" + properties.getBucket() + "/" + path;
         } else {
-            throw new RuntimeException("Upload failed: HTTP " + responseCode);
+            System.out.println("else Upload failed ");
+            throw new IOException("Upload failed: " + response.message());
         }
     }
 }

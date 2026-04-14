@@ -8,4 +8,11 @@ public class RegistrationDto {
 
     private UserDto user;
     private WorkDto work;
+
+    // ✅ Explicit getter (optional, Lombok already generates this)
+    public WorkDto getWork() {
+        return work;
+    }
+
+
 }

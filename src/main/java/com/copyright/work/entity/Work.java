@@ -6,26 +6,30 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Data
 @Entity
-@Table(name = "works") // use lowercase to match DB convention
-@Getter
-@Setter
+@Table(name = "works") // lowercase to match DB convention
 public class Work {
 
     @Id
     @GeneratedValue
-    @Column(name = "work_id", updatable = false, nullable = false)
-    private Long workId;
+    private UUID workId;
+
+    public UUID getWorkId() {
+        return workId;
+    }
+
+    public void setWorkId(UUID workId) {
+        this.workId = workId;
+    }
 
     @NotBlank
     @Size(min = 3, max = 255)
@@ -64,13 +68,58 @@ public class Work {
     @OneToMany(mappedBy = "work", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FileMetadata> files = new ArrayList<>();
 
-
-   /* @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;*/
-
-    // Define DurationEnum if not already defined elsewhere
-    public enum DurationEnum {
-        FIVE_YEARS, TEN_YEARS, LIFETIME, CUSTOM
+    // Helper methods
+    public void addFile(FileMetadata file) {
+        files.add(file);
+        file.setWork(this);
     }
+
+    public void removeFile(FileMetadata file) {
+        files.remove(file);
+        file.setWork(null);
+    }
+
+    // Proper setters
+    public void setRegistration(Registration reg) {
+        this.registration = reg;
+    }
+
+    public void setCopyrightOwner(String copyrightOwner) {
+        this.copyrightOwner = copyrightOwner;
+    }
+
+    public void setTitleOfWork(String titleOfWork) {
+        this.titleOfWork = titleOfWork;
+    }
+
+    public void setAdditionalInformation(String additionalInformation) {
+        this.additionalInformation = additionalInformation;
+    }
+
+    public void setDurationYears(DurationEnum durationEnum) {
+        this.durationYears = durationEnum;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    // ✅ Proper getters (if you want explicit ones)
+    public String getStatus() {
+        return status;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+
 }

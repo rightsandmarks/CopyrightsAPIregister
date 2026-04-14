@@ -2,6 +2,7 @@ package com.copyright.work.mapper;
 
 import com.copyright.registration.Dto.RegistrationDto;
 import com.copyright.registration.entity.User;
+import com.copyright.work.entity.DurationEnum;
 import com.copyright.work.entity.Work;
 
 public class WorkMapper {
@@ -33,7 +34,8 @@ public class WorkMapper {
         work.setCopyrightOwner(registrationDto.getWork().getCopyrightOwner());
         work.setTitleOfWork(registrationDto.getWork().getTitleOfWork());
         work.setAdditionalInformation(registrationDto.getWork().getAdditionalInformation());
-        work.setDurationYears(Work.DurationEnum.valueOf(registrationDto.getWork().getDurationYears()));
+        work.setDurationYears(DurationEnum.valueOf((String)registrationDto.getWork().getDurationYears()));
+
         return work;
     }
 }

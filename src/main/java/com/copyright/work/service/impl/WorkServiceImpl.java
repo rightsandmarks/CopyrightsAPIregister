@@ -6,6 +6,7 @@ import com.copyright.registration.repository.RegistrationRepository;
 import com.copyright.registration.repository.UserRepository;
 import com.copyright.work.Dto.WorkDto;
 import com.copyright.work.Dto.WorkResponseDto;
+import com.copyright.work.entity.DurationEnum;
 import com.copyright.work.entity.Work;
 import com.copyright.work.repository.WorkRepository;
 import com.copyright.work.service.WorkService;
@@ -48,10 +49,10 @@ public class WorkServiceImpl implements WorkService {
 
         Work work = new Work();
         work.setRegistration(reg);
-        work.setCopyrightOwner(request.getCopyrightOwner());
-        work.setTitleOfWork(request.getTitleOfWork());
-        work.setAdditionalInformation(request.getAdditionalInformation());
-        work.setDurationYears(Work.DurationEnum.valueOf(request.getDurationYears())); // must match enum
+        work.setCopyrightOwner((String) request.getCopyrightOwner());
+        work.setTitleOfWork((String) request.getTitleOfWork());
+        work.setAdditionalInformation((String) request.getAdditionalInformation());
+        work.setDurationYears(DurationEnum.valueOf((String)request.getDurationYears())); // must match enum
         work.setStatus("DRAFT");
         work.setCreatedAt(LocalDateTime.now());
         work.setUpdatedAt(LocalDateTime.now());
@@ -59,11 +60,11 @@ public class WorkServiceImpl implements WorkService {
         Work saved = workRepository.save(work);
 
         WorkResponseDto response = new WorkResponseDto();
-        response.setWorkId(saved.getWorkId().toString());
+        response.setWorkId(saved.getWorkId());
        // response.setRegistrationId(reg.getUserId().toString());
         response.setRegistrationId(String.valueOf(registrationId));
-        response.setStatus(saved.getStatus());
-        response.setCreatedAt(saved.getCreatedAt());
+        response.setStatus((String) saved.getStatus());
+        response.setCreatedAt((LocalDateTime) saved.getCreatedAt());
 
         return response;
     }
